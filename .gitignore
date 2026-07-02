@@ -1,0 +1,38 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+*.egg
+.venv/
+venv/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+
+# Environment
+.env
+
+# Redis
+dump.rdb
+
+# Testing
+.pytest_cache/
+verify/.venv/
+verify/logs/
+verify/state/
+
+# OS
+.DS_Store
+.venv*/
+env/
+.ruff_cache/
+.mypy_cache/
+*.log
+*.rdb
+.finalize.lock/
+.noship
