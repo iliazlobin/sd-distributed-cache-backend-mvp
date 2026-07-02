@@ -74,9 +74,9 @@ def stored_key_with_ttl(client: httpx.Client, fresh_key: str) -> str:
 
 def assert_status(r: httpx.Response, expected_status: int) -> dict:
     """Assert status code and return parsed JSON."""
-    assert (
-        r.status_code == expected_status
-    ), f"Expected {expected_status}, got {r.status_code}: {r.text}"
+    assert r.status_code == expected_status, (
+        f"Expected {expected_status}, got {r.status_code}: {r.text}"
+    )
     return r.json()
 
 

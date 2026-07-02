@@ -1,0 +1,63 @@
+# Functional — black-box acceptance against running stack
+# Runs on PRs, pushes to main, and a daily schedule. Starts the full
+# stack (redis + app) via docker compose, runs the acceptance test
+# suite, then tears everything down.
+
+name: functional
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 13 * * *"
+
+env:
+  APP_PORT: 8040
+
+jobs:
+  acceptance:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build and start stack
+        run: |
+          cp .env.example .env
+          APP_PORT=${{ env.APP_PORT }} docker compose up --build -d
+
+      - name: Wait for health
+        run: |
+          for i in $(seq 1 20); do
+            if curl -sf http://localhost:${{ env.APP_PORT }}/healthz; then
+              echo "Stack is healthy"
+              break
+            fi
+            echo "Waiting for stack... ($i/20)"
+            sleep 3
+          done
+          curl -sf http://localhost:${{ env.APP_PORT }}/healthz || {
+            echo "Stack failed to become healthy"
+            docker compose logs app --tail=50
+            exit 1
+          }
+
+      - name: Install test deps
+        run: |
+          pip install pytest httpx
+
+      - name: Acceptance tests
+        run: |
+          API_BASE_URL="http://localhost:${{ env.APP_PORT }}" \
+            python -m pytest verify/acceptance -v --tb=short
+        env:
+          PYTHONPATH: ${{ github.workspace }}
+
+      - name: Stack logs (on failure)
+        if: failure()
+        run: docker compose logs app --tail=100
+
+      - name: Tear down
+        if: always()
+        run: APP_PORT=${{ env.APP_PORT }} docker compose down --volumes --remove-orphans

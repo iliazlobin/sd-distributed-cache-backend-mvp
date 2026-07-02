@@ -27,3 +27,20 @@ build-backend = "setuptools.build_meta"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.ruff]
+line-length = 88
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W", "UP", "N", "B", "SIM", "ARG", "RUF"]
+# B008: FastAPI Depends() uses function call in default args — intentional pattern.
+ignore = ["B008"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["ARG001", "ARG002"]
+"verify/**" = ["ARG001", "ARG002"]
+"src/distributed_cache/main.py" = ["ARG001"]
+
+[tool.ruff.format]
+quote-style = "double"

@@ -9,8 +9,6 @@ Every method:
 
 import asyncio
 import logging
-from typing import Optional
-
 
 from distributed_cache.redis_client import redis_manager
 from distributed_cache.services.slot_service import SlotService, get_slot_service
@@ -40,7 +38,7 @@ class CacheService:
         else:
             await redis.set(key, value)
 
-    async def get_key(self, key: str) -> Optional[tuple[str, Optional[int]]]:
+    async def get_key(self, key: str) -> tuple[str, int | None] | None:
         """Retrieve value and TTL for a key.
 
         Returns (value, ttl_seconds) or None if key not found.

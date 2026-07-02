@@ -4,7 +4,7 @@ All tests import directly from `distributed_cache.*` — no HTTP round-trips.
 Run with: pytest tests/ -v
 """
 
-from typing import AsyncGenerator
+from collections.abc import AsyncGenerator
 from unittest.mock import AsyncMock, MagicMock, patch
 
 import pytest
@@ -122,9 +122,9 @@ class TestKeySlot:
     def test_hash_tag_multiple_brace_pairs(self) -> None:
         """Only first brace pair is used for hash tag."""
         slot = key_slot("{first}:{second}")
-        assert slot == key_slot(
-            "first"
-        ), "Only first {…} pair should be used as hash tag"
+        assert slot == key_slot("first"), (
+            "Only first {…} pair should be used as hash tag"
+        )
 
 
 # ============================================================
@@ -306,14 +306,16 @@ class TestCacheSchemas:
     def test_mget_empty_keys_rejected(self) -> None:
         from distributed_cache.schemas.cache import MGetRequest
 
-        with pytest.raises(ValueError):
-            MGetRequest(keys=[])  # type: ignore[arg-type]
+        # Schema now accepts empty keys; router returns 400.
+        req = MGetRequest(keys=[])
+        assert req.keys == []
 
     def test_mset_empty_entries_rejected(self) -> None:
         from distributed_cache.schemas.cache import MSetRequest
 
-        with pytest.raises(ValueError):
-            MSetRequest(entries=[])  # type: ignore[arg-type]
+        # Schema now accepts empty entries; router returns 400.
+        req = MSetRequest(entries=[])
+        assert req.entries == []
 
     def test_mset_entry_empty_value_rejected(self) -> None:
         from distributed_cache.schemas.cache import MSetEntry

@@ -4,8 +4,8 @@ Exposes create_app() — the app factory pattern. No module-level side
 effects. Lifespan connects/disconnects Redis on startup/shutdown.
 """
 
+from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
-from typing import AsyncGenerator
 
 from fastapi import FastAPI
 
@@ -43,13 +43,14 @@ def create_app() -> FastAPI:
             return JSONResponse(status_code=503, content={"status": "unhealthy"})
         return {"status": "ok"}
 
-    # Mount routers
+    # Mount routers — TTL must precede cache because cache's /{key:path}
+    # would shadow TTL's /{key:path}/ttl (both use :path converter).
     from distributed_cache.routers.cache import router as cache_router
     from distributed_cache.routers.multi import router as multi_router
     from distributed_cache.routers.ttl import router as ttl_router
 
+    app.include_router(ttl_router)
     app.include_router(cache_router)
     app.include_router(multi_router)
-    app.include_router(ttl_router)
 
     return app

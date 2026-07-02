@@ -12,7 +12,6 @@ Zero/negative ttl_seconds → 422.
 
 import time
 
-
 from verify.acceptance.conftest import (
     assert_404,
     assert_422,
@@ -21,7 +20,6 @@ from verify.acceptance.conftest import (
     put_key,
     set_ttl,
 )
-
 
 # ── GET TTL ──
 

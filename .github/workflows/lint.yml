@@ -1,0 +1,32 @@
+# Lint check — ruff
+# Runs on PRs, pushes to main, and a daily schedule. Fast (<30s).
+
+name: lint
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "23 13 * * *"
+
+jobs:
+  ruff:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install ruff
+        run: pip install ruff
+
+      - name: ruff check
+        run: ruff check src/ tests/ verify/
+
+      - name: ruff format
+        run: ruff format --check src/ tests/ verify/

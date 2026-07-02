@@ -6,12 +6,10 @@ maps to a node. The SlotService in services/ wraps this for the router layer.
 """
 
 from dataclasses import dataclass, field
-from typing import Dict, List, Tuple
-
 
 # --- CRC16 (XMODEM variant) — matches Redis Cluster's hash function ---
 
-_CRC16_TABLE: List[int] = []
+_CRC16_TABLE: list[int] = []
 
 
 def _init_crc16_table() -> None:
@@ -57,7 +55,7 @@ def key_slot(key: str) -> int:
         key_slot("user:{42}:profile") → CRC16(b"42") % 16384
         key_slot("abc{def")           → CRC16(b"abc{def") % 16384  (no closing brace)
         key_slot("abc}def")           → CRC16(b"abc}def") % 16384  (no opening brace)
-        key_slot("{}empty")           → CRC16(b"{}empty") % 16384  (empty content uses full key)
+        key_slot("{}empty")           → CRC16(b"{}empty") % 16384  (empty tag)
     """
     key_bytes = key.encode("utf-8")
 
@@ -102,8 +100,8 @@ class SlotMap:
     sorted slot ranges.
     """
 
-    nodes: Dict[str, NodeConfig] = field(default_factory=dict)
-    ranges: List[SlotRange] = field(default_factory=list)
+    nodes: dict[str, NodeConfig] = field(default_factory=dict)
+    ranges: list[SlotRange] = field(default_factory=list)
 
     def get_node_id(self, slot: int) -> str:
         """Return the node_id that owns the given slot.
@@ -134,7 +132,7 @@ class SlotMap:
         nodes_config: "node_id:host:port:role,..."
         slots_config: "start-end:node_id,..."
         """
-        nodes: Dict[str, NodeConfig] = {}
+        nodes: dict[str, NodeConfig] = {}
         for entry in nodes_config.split(","):
             entry = entry.strip()
             if not entry:
@@ -144,7 +142,7 @@ class SlotMap:
                 node_id=node_id, host=host, port=int(port), role=role
             )
 
-        ranges: List[SlotRange] = []
+        ranges: list[SlotRange] = []
         for entry in slots_config.split(","):
             entry = entry.strip()
             if not entry:
@@ -159,12 +157,12 @@ class SlotMap:
         return cls(nodes=nodes, ranges=ranges)
 
 
-def parse_node_config(nodes_config: str) -> Dict[str, Tuple[str, int, str]]:
+def parse_node_config(nodes_config: str) -> dict[str, tuple[str, int, str]]:
     """Parse cluster_nodes config into a dict of node_id → (host, port, role).
 
     Utility used by redis_client.py to initialize connection pools.
     """
-    result: Dict[str, Tuple[str, int, str]] = {}
+    result: dict[str, tuple[str, int, str]] = {}
     for entry in nodes_config.split(","):
         entry = entry.strip()
         if not entry:

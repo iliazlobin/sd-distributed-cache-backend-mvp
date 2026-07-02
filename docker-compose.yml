@@ -1,16 +1,29 @@
+# Distributed Cache — docker-compose
+# Slug: distributed-cache
+#
+# Start:   docker compose up --build -d
+# Stop:    docker compose down
+# Logs:    docker compose logs -f
+#
+# Both services have Docker HEALTHCHECKs; compose waits for redis to be
+# healthy before starting app. The app port is configurable via APP_PORT.
+# Redis is NOT exposed to the host — reachable only over the compose network.
+
 services:
   redis:
     image: redis:7-alpine
     container_name: distributed-cache-redis
+    restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 3s
       timeout: 2s
       retries: 10
       start_period: 5s
-    restart: unless-stopped
-    # Port 6379 is not published to the host — Redis is only reachable over the
-    # compose network. Publishing Redis could collide with a local Redis instance
+    networks:
+      - cache-net
+    # Port 6379 is NOT published — Redis is only reachable over the compose
+    # network. Publishing Redis could collide with a local Redis instance
     # already running on port 6379 on the host.
 
   app:
@@ -19,10 +32,10 @@ services:
       dockerfile: Dockerfile
     container_name: distributed-cache-app
     env_file:
-      - .env.example
+      - .env
     environment:
       REDIS_HOST: redis
-      REDIS_PORT: 6379
+      REDIS_PORT: "6379"
       CLUSTER_NODES: redis-0:redis:6379:leader
       CLUSTER_SLOTS: 0-16383:redis-0
     ports:
@@ -37,3 +50,9 @@ services:
       retries: 5
       start_period: 10s
     restart: unless-stopped
+    networks:
+      - cache-net
+
+networks:
+  cache-net:
+    driver: bridge

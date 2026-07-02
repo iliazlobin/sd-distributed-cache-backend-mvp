@@ -16,7 +16,6 @@ from verify.acceptance.conftest import (
     put_key,
 )
 
-
 # ── MGET ──
 
 

@@ -5,8 +5,6 @@ Connections are established at lifespan startup and closed at shutdown.
 Provides a FastAPI dependency for accessing Redis clients.
 """
 
-from typing import Dict
-
 import redis.asyncio as aioredis
 
 from distributed_cache.config import get_settings
@@ -20,7 +18,7 @@ class RedisClientManager:
     """
 
     def __init__(self) -> None:
-        self._clients: Dict[str, aioredis.Redis] = {}
+        self._clients: dict[str, aioredis.Redis] = {}
         self._settings = get_settings()
 
     async def connect_all(self) -> None:
